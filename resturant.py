@@ -60,12 +60,100 @@ def ask_agent(question: str, data: Dict[str, Any], openai_api_key: Optional[str]
         return "No OpenAI API key configured (set OPENAI_API_KEY)."
 
     client = OpenAI(api_key=api_key)
-    prompt = f"You are a restaurant assistant. Answer ONLY based on this data: {data}"
-    response = client.chat.completions.create(
+
+    # Define local tool implementations
+    def tool_get_categories() -> List[str]:
+        return list_categories(data)
+
+    def tool_list_items(category: Optional[str] = None) -> List[Dict[str, Any]]:
+        return list_items(data, category)
+
+    def tool_search_items(query: str) -> List[Dict[str, Any]]:
+        return find_items(data, query)
+
+    def tool_get_full() -> Dict[str, Any]:
+        return data
+
+    # Function definitions for the model (JSON Schema)
+    functions = [
+        {
+            "name": "get_categories",
+            "description": "Return a list of menu categories.",
+            "parameters": {"type": "object", "properties": {}, "required": []},
+        },
+        {
+            "name": "list_items",
+            "description": "Return items, optionally filtered by category.",
+            "parameters": {
+                "type": "object",
+                "properties": {"category": {"type": "string"}},
+                "required": [],
+            },
+        },
+        {
+            "name": "search_items",
+            "description": "Search items by name or description.",
+            "parameters": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]},
+        },
+        {
+            "name": "get_full_data",
+            "description": "Return the full restaurant data as JSON.",
+            "parameters": {"type": "object", "properties": {}, "required": []},
+        },
+    ]
+
+    system_msg = "You are a restaurant assistant. Use the available tools to retrieve menu data; do not invent facts."
+    user_msg = question
+
+    # First request: let model decide whether to call a tool
+    resp1 = client.chat.completions.create(
         model="gpt-4.1-mini",
-        messages=[{"role": "system", "content": prompt}, {"role": "user", "content": question}],
+        messages=[{"role": "system", "content": system_msg}, {"role": "user", "content": user_msg}],
+        functions=functions,
+        function_call="auto",
     )
-    return getattr(response.choices[0].message, "content", str(response))
+
+    msg1 = resp1.choices[0].message
+    # If the model called a function, execute it and provide the result back
+    func = getattr(msg1, "function_call", None) or (msg1.get("function_call") if isinstance(msg1, dict) else None)
+    if func:
+        # extract function name and args
+        name = func.get("name") if isinstance(func, dict) else getattr(func, "name", None)
+        args_str = func.get("arguments") if isinstance(func, dict) else getattr(func, "arguments", None)
+        try:
+            args = json.loads(args_str) if args_str else {}
+        except Exception:
+            args = {}
+
+        # Map to local tool
+        result = None
+        if name == "get_categories":
+            result = tool_get_categories()
+        elif name == "list_items":
+            result = tool_list_items(category=args.get("category"))
+        elif name == "search_items":
+            result = tool_search_items(query=args.get("query", ""))
+        elif name == "get_full_data":
+            result = tool_get_full()
+        else:
+            result = {"error": "unknown function"}
+
+        function_response = json.dumps(result, ensure_ascii=False)
+
+        # Send the function result back to the model to produce a final answer
+        resp2 = client.chat.completions.create(
+            model="gpt-4.1-mini",
+            messages=[
+                {"role": "system", "content": system_msg},
+                {"role": "user", "content": user_msg},
+                {"role": "function", "name": name, "content": function_response},
+            ],
+        )
+        final_msg = resp2.choices[0].message
+        return getattr(final_msg, "content", final_msg.get("content", str(resp2)))
+
+    # No function call: return assistant reply
+    return getattr(msg1, "content", msg1.get("content", str(resp1)))
 
 
 def main(argv: Optional[List[str]] = None) -> int:
