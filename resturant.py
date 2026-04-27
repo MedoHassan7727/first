@@ -1,4 +1,3 @@
-import argparse
 import json
 import os
 from typing import Any, Dict, List, Optional
@@ -156,64 +155,5 @@ def ask_agent(question: str, data: Dict[str, Any], openai_api_key: Optional[str]
     return getattr(msg1, "content", msg1.get("content", str(resp1)))
 
 
-def main(argv: Optional[List[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="Restaurant tools CLI")
-    sub = parser.add_subparsers(dest="cmd")
-
-    sub.add_parser("categories", help="List menu categories")
-
-    p_list = sub.add_parser("list", help="List items (optionally by category)")
-    p_list.add_argument("--category", "-c", help="Category name", default=None)
-
-    p_search = sub.add_parser("search", help="Search items by name/description")
-    p_search.add_argument("query", help="Search query")
-
-    p_add = sub.add_parser("add", help="Add an item to a category")
-    p_add.add_argument("category", help="Category name")
-    p_add.add_argument("name", help="Item name")
-    p_add.add_argument("price", type=float, help="Price")
-    p_add.add_argument("--description", "-d", default="", help="Description")
-
-    p_ask = sub.add_parser("ask", help="Ask the AI assistant about the restaurant data")
-    p_ask.add_argument("question", help="Question to ask")
-    p_ask.add_argument("--openai-key", help="OpenAI API key (optional)")
-
-    args = parser.parse_args(argv)
-    if not args.cmd:
-        parser.print_help()
-        return 1
-
-    data = load_data()
-
-    if args.cmd == "categories":
-        for c in list_categories(data):
-            print(c)
-        return 0
-
-    if args.cmd == "list":
-        for item in list_items(data, args.category):
-            print(f"{item.get('name')} — {item.get('price')} ({item.get('description','')})")
-        return 0
-
-    if args.cmd == "search":
-        for item in find_items(data, args.query):
-            print(f"{item.get('name')} — {item.get('price')} ({item.get('description','')})")
-        return 0
-
-    if args.cmd == "add":
-        item = {"name": args.name, "price": args.price, "description": args.description}
-        add_item(data, args.category, item)
-        save_data(data)
-        print("Item added.")
-        return 0
-
-    if args.cmd == "ask":
-        resp = ask_agent(args.question, data, openai_api_key=args.openai_key)
-        print(resp)
-        return 0
-
-    return 1
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+# Module provides library functions: load_data, save_data, list_categories,
+# list_items, find_items, add_item, and ask_agent. No CLI is exposed.
