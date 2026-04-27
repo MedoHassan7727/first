@@ -1,0 +1,133 @@
+{
+  "name": "Cairo Bites",
+  "location": "Cairo, Egypt",
+  "rating": 4.5,
+  "delivery": {
+    "available": true,
+    "areas": ["Cairo", "Giza", "New Cairo", "Nasr City", "Maadi", "Alexandria"],
+    "fees": {
+      "Cairo": 20,
+      "Giza": 25,
+      "New Cairo": 35,
+      "Alexandria": 50
+    },
+    "minimum_order": 100
+  },
+  "hours": "10 AM - 3 AM",
+  "menu": [
+    {
+      "category": "Egyptian",
+      "items": [
+        {
+          "name": "Koshari",
+          "price": 70,
+          "description": "Rice, pasta, lentils, crispy onions, and spicy tomato sauce.",
+          "ingredients": ["rice", "lentils", "pasta", "tomato sauce", "fried onions"],
+          "calories": 600
+        },
+        {
+          "name": "Ful Medames",
+          "price": 30,
+          "description": "Slow-cooked fava beans with olive oil, lemon, and garlic.",
+          "ingredients": ["fava beans", "olive oil", "lemon", "garlic"],
+          "calories": 350
+        },
+        {
+          "name": "Mahshi",
+          "price": 120,
+          "description": "Stuffed vegetables with rice, herbs, and tomato sauce.",
+          "ingredients": ["zucchini", "rice", "herbs", "tomato sauce"],
+          "calories": 500
+        },
+        {
+          "name": "Molokhia",
+          "price": 140,
+          "description": "Green soup made from jute leaves served with chicken.",
+          "ingredients": ["molokhia leaves", "garlic", "chicken broth"],
+          "calories": 400
+        }
+      ]
+    },
+    {
+      "category": "Grill",
+      "items": [
+        {
+          "name": "Kofta",
+          "price": 180,
+          "description": "Grilled minced beef with spices served with bread and salad.",
+          "ingredients": ["beef", "onion", "spices"],
+          "calories": 700
+        },
+        {
+          "name": "Chicken Kebab",
+          "price": 160,
+          "description": "Grilled chicken cubes marinated with spices.",
+          "ingredients": ["chicken", "yogurt", "spices"],
+          "calories": 650
+        }
+      ]
+    },
+    {
+      "category": "Fast Food",
+      "items": [
+        {
+          "name": "Chicken Shawarma",
+          "price": 90,
+          "description": "Grilled chicken wrapped in bread with garlic sauce.",
+          "ingredients": ["chicken", "garlic sauce", "bread"],
+          "calories": 550
+        },
+        {
+          "name": "Beef Burger",
+          "price": 120,
+          "description": "Juicy beef burger with cheese, lettuce, and sauce.",
+          "ingredients": ["beef", "cheese", "lettuce"],
+          "calories": 800
+        },
+        {
+          "name": "Fries",
+          "price": 40,
+          "description": "Crispy fried potatoes.",
+          "ingredients": ["potatoes", "oil"],
+          "calories": 300
+        }
+      ]
+    },
+    {
+      "category": "Desserts",
+      "items": [
+        {
+          "name": "Basbousa",
+          "price": 40,
+          "description": "Sweet semolina cake soaked in syrup.",
+          "ingredients": ["semolina", "sugar", "butter"],
+          "calories": 450
+        },
+        {
+          "name": "Rice Pudding",
+          "price": 50,
+          "description": "Creamy rice dessert with milk and sugar.",
+          "ingredients": ["rice", "milk", "sugar"],
+          "calories": 300
+        }
+      ]
+    },
+    {
+      "category": "Drinks",
+      "items": [
+        {
+          "name": "Cola",
+          "price": 20,
+          "description": "Cold soft drink.",
+          "calories": 150
+        },
+        {
+          "name": "Fresh Mango Juice",
+          "price": 60,
+          "description": "Fresh natural mango juice.",
+          "calories": 200
+        }
+      ]
+    }
+  ]
+}
